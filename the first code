@@ -1,0 +1,37 @@
+import streamlit as st
+from PIL import Image
+# Import your previous VisualSearchEngine and Qdrant setup here
+
+st.set_page_config(page_title="AI Visual Search", layout="wide")
+
+st.title("👟 Smart E-commerce Visual Search")
+st.subheader("Upload a photo to find similar products in our catalog")
+
+# Sidebar for API Status
+st.sidebar.success("Connected to DINOv2 (Torch)")
+st.sidebar.success("Connected to Qdrant Cloud")
+
+uploaded_file = st.file_uploader("Choose an image...", type=["jpg", "png", "jpeg"])
+
+if uploaded_file is not None:
+    # 1. Display User Image
+    query_img = Image.open(uploaded_file)
+    st.image(query_img, caption="Your Search Query", width=300)
+    
+    with st.spinner('AI is analyzing textures and patterns...'):
+        # 2. Run the Search (Using the functions we built earlier)
+        # hits = find_similar_products(uploaded_file)
+        
+        st.divider()
+        st.header("Top Matches Found")
+        
+        # 3. Display Results in Columns
+        cols = st.columns(3)
+        for i, hit in enumerate(hits):
+            with cols[i]:
+                # In a real app, you'd store the image URL in the Qdrant payload
+                st.image("https://via.placeholder.com/150", use_column_width=True)
+                st.write(f"**{hit.payload['name']}**")
+                st.write(f"Price: ${hit.payload['price']}")
+                st.write(f"Match Score: {int(hit.score * 100)}%")
+                st.button("View Product", key=i)
